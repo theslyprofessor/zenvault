@@ -1,0 +1,10 @@
+{
+	"id": "zenvault",
+	"name": "Zenvault",
+	"version": "0.2.0",
+	"minAppVersion": "1.5.0",
+	"description": "File explorer with manual ordering stored in your vault as a portable, ZenNotes-compatible order.json",
+	"author": "Nakul Tiruviluamala",
+	"isDesktopOnly": false,
+	"authorUrl": "https://github.com/theslyprofessor"
+}

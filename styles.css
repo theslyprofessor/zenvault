@@ -1,0 +1,87 @@
+/* Zenvault — rides the native file-explorer classes (tree-item / nav-folder /
+   nav-file) so the active theme styles rows, hover states, and the active
+   file exactly like the core Files view. Below: only what the native
+   classes don't give us for free. */
+
+/* Indent guides, matching the core explorer's nested children look. */
+.zenvault-view .nav-folder-children {
+	margin-inline-start: 12px;
+	padding-inline-start: 4px;
+	border-inline-start: var(--nav-indentation-guide-width, 1px) solid
+		var(--nav-indentation-guide-color, var(--background-modifier-border));
+}
+
+/* Collapse chevron rotation (native behavior for .is-collapsed). */
+.zenvault-view .collapse-icon svg {
+	transition: transform 100ms ease-in-out;
+}
+.zenvault-view .is-collapsed > .tree-item-self .collapse-icon svg {
+	transform: rotate(-90deg);
+}
+
+/* Rows are positioning contexts for the hover controls + drop indicators. */
+.zenvault-view .tree-item-self {
+	position: relative;
+}
+
+/* Hover up/down reorder controls. */
+.zenvault-view .zv-controls {
+	position: absolute;
+	inset-inline-end: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: none;
+	gap: 2px;
+}
+.zenvault-view .tree-item-self:hover .zv-controls {
+	display: flex;
+}
+.zenvault-view .zv-btn {
+	all: unset;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	padding: 2px;
+	border-radius: var(--radius-s, 4px);
+	color: var(--text-muted);
+	background: var(--background-secondary);
+}
+.zenvault-view .zv-btn:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+.zenvault-view .zv-btn svg {
+	width: 12px;
+	height: 12px;
+}
+
+/* Drag state + drop indicators. */
+.zenvault-view .zv-dragging {
+	opacity: 0.45;
+}
+/* Drop INTO a folder: whole row lights up in the accent color. */
+.zenvault-view .zv-drop-into {
+	background-color: color-mix(
+		in srgb,
+		var(--interactive-accent) 25%,
+		transparent
+	);
+	box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+	border-radius: var(--radius-s, 4px);
+}
+.zenvault-view .zv-drop-before::before,
+.zenvault-view .zv-drop-after::after {
+	content: "";
+	position: absolute;
+	inset-inline: 4px;
+	height: 2px;
+	border-radius: 1px;
+	background: var(--interactive-accent);
+	pointer-events: none;
+}
+.zenvault-view .zv-drop-before::before {
+	top: -1px;
+}
+.zenvault-view .zv-drop-after::after {
+	bottom: -1px;
+}

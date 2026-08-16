@@ -1,0 +1,24 @@
+{
+	"name": "zenvault",
+	"version": "0.2.0",
+	"description": "File explorer with manual ordering stored in your vault as a portable, ZenNotes-compatible order.json",
+	"main": "main.js",
+	"scripts": {
+		"dev": "bun esbuild.config.mjs",
+		"build": "bun esbuild.config.mjs production",
+		"typecheck": "bunx tsc -noEmit -skipLibCheck"
+	},
+	"keywords": [
+		"obsidian",
+		"obsidian-plugin",
+		"zennotes"
+	],
+	"author": "Nakul Tiruviluamala",
+	"license": "MIT",
+	"devDependencies": {
+		"builtin-modules": "^3.3.0",
+		"esbuild": "^0.23.0",
+		"obsidian": "^1.5.7",
+		"typescript": "^5.5.0"
+	}
+}
