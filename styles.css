@@ -55,6 +55,12 @@
 	height: 12px;
 }
 
+/* Rename modal input. */
+.zv-rename-input {
+	width: 100%;
+	margin-bottom: var(--size-4-3, 12px);
+}
+
 /* Drag state + drop indicators. */
 .zenvault-view .zv-dragging {
 	opacity: 0.45;

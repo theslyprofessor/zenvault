@@ -2,6 +2,7 @@ import {
 	App,
 	ItemView,
 	Menu,
+	Modal,
 	Notice,
 	Plugin,
 	PluginSettingTab,
@@ -79,6 +80,76 @@ function parseOrderFile(raw: string): OrderFile {
 		}
 	}
 	return out;
+}
+
+/**
+ * Rename prompt for files AND folders. Prefills the folder name or the file
+ * basename (extension preserved) and routes through fileManager.renameFile,
+ * so links update vault-wide and the order sidecar migrates keys.
+ */
+class RenameModal extends Modal {
+	private target: TAbstractFile;
+
+	constructor(app: App, target: TAbstractFile) {
+		super(app);
+		this.target = target;
+	}
+
+	onOpen(): void {
+		const { contentEl, target } = this;
+		const isFile = target instanceof TFile;
+		const ext = isFile && target.extension ? "." + target.extension : "";
+		const current = isFile ? target.basename : target.name;
+
+		this.setTitle(isFile ? "Rename file" : "Rename folder");
+		const input = contentEl.createEl("input", {
+			type: "text",
+			cls: "zv-rename-input",
+			value: current,
+		});
+		const commit = async () => {
+			const name = input.value.trim();
+			if (!name || name === current) {
+				this.close();
+				return;
+			}
+			if (name.includes("/") || name.includes("\\")) {
+				new Notice("Zenvault: name cannot contain slashes");
+				return;
+			}
+			const parentPath = target.parent?.path ?? "";
+			const base =
+				parentPath && parentPath !== "/" ? parentPath + "/" : "";
+			const newPath = base + name + ext;
+			if (this.app.vault.getAbstractFileByPath(newPath)) {
+				new Notice(`Zenvault: "${name + ext}" already exists here`);
+				return;
+			}
+			this.close();
+			await this.app.fileManager.renameFile(target, newPath);
+		};
+		input.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				void commit();
+			}
+		});
+		const buttons = contentEl.createDiv({ cls: "modal-button-container" });
+		const save = buttons.createEl("button", {
+			text: "Save",
+			cls: "mod-cta",
+		});
+		save.addEventListener("click", () => void commit());
+		const cancel = buttons.createEl("button", { text: "Cancel" });
+		cancel.addEventListener("click", () => this.close());
+
+		input.focus();
+		input.select();
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
+	}
 }
 
 /**
@@ -605,10 +676,7 @@ class ZenvaultView extends ItemView {
 				.setTitle("Rename...")
 				.setIcon("pencil")
 				.onClick(() => {
-					const fm = app.fileManager as unknown as {
-						promptForFileRename?: (file: TAbstractFile) => void;
-					};
-					fm.promptForFileRename?.(af);
+					new RenameModal(app, af).open();
 				})
 		);
 		menu.addItem((i) =>
