@@ -1,6 +1,6 @@
 {
 	"name": "zenvault",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "File explorer with manual ordering stored in your vault as a portable, ZenNotes-compatible order.json",
 	"main": "main.js",
 	"scripts": {
