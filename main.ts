@@ -396,9 +396,16 @@ class ZenvaultView extends ItemView {
 
 	render(): void {
 		if (!this.treeEl) return;
+		// Full re-render nukes the DOM, which resets the scroll position -
+		// on a delete/create that made the view jump to the top. Preserve it
+		// (the scroller may be the tree or the view content, so keep both).
+		const treeScroll = this.treeEl.scrollTop;
+		const contentScroll = this.contentEl.scrollTop;
 		this.treeEl.empty();
 		// Root renders expanded: its children are the top level of the tree.
 		this.renderChildren(this.app.vault.getRoot(), this.treeEl, 0);
+		this.treeEl.scrollTop = treeScroll;
+		this.contentEl.scrollTop = contentScroll;
 	}
 
 	private renderChildren(
@@ -663,9 +670,18 @@ class ZenvaultView extends ItemView {
 						while (app.vault.getAbstractFileByPath(base + name)) {
 							name = `Untitled ${++n}`;
 						}
-						await app.vault.createFolder(base + name);
+						const created = await app.vault.createFolder(
+							base + name
+						);
 						this.expanded.add(af.path);
 						this.render();
+						// Make the new folder impossible to lose: scroll its
+						// row into view and immediately prompt for its name.
+						const rowEl = this.treeEl?.querySelector(
+							`[data-path="${CSS.escape(created.path)}"]`
+						);
+						rowEl?.scrollIntoView({ block: "nearest" });
+						new RenameModal(app, created).open();
 					})
 			);
 			menu.addSeparator();
