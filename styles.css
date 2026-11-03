@@ -3,6 +3,35 @@
    file exactly like the core Files view. Below: only what the native
    classes don't give us for free. */
 
+/* Pin the header (Auto-reveal current file + Collapse all) at the top while
+   the file tree scrolls independently underneath, matching core Files. */
+.workspace-leaf-content[data-type="zenvault-reorder"] .view-content,
+.zenvault-view {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden !important;
+	padding: 0 !important;
+}
+
+.zenvault-view > .nav-header {
+	flex: 0 0 auto;
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	background-color: var(--background-secondary);
+	padding: var(--size-4-2, 8px) var(--size-4-3, 12px) var(--size-4-1, 4px);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.zenvault-view > .zv-tree {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: var(--size-4-1, 4px) var(--size-4-3, 12px) var(--size-4-6, 24px);
+}
+
 /* Indent guides, matching the core explorer's nested children look. */
 .zenvault-view .nav-folder-children {
 	margin-inline-start: 12px;
